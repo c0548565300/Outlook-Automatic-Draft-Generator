@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+    <meta charset="UTF-8">
+    <title>שליחת טיוטת מייל ל-Outlook</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            direction: rtl;
+            margin: 40px;
+            background-color: #f0f0f0;
+        }
+        form {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 500px;
+            margin: auto;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+        }
+        label { display: block; margin-top: 15px; font-weight: bold; }
+        input[type="text"], textarea { width: 100%; padding: 8px; margin-top: 5px; border-radius: 5px; border: 1px solid #ccc; }
+        input[type="file"] { margin-top: 5px; }
+        button {
+            margin-top: 20px; padding: 10px 20px; border: none; border-radius: 5px;
+            background-color: #0f42db; color: white; font-size: 16px; cursor: pointer;
+        }
+        button:hover { background-color: #0f42db; }
+    </style>
+</head>
+<body>
+
+<form id="emailForm">
+    <h2>יצירת טיוטת מייל ל-Outlook</h2>
+
+    <label for="subject">נושא המייל:</label>
+    <input type="text" id="subject" name="subject" required>
+
+    <label for="recipients">כתובת/ות הנמען (מופרדות בפסיק):</label>
+    <input type="text" id="recipients" name="recipients" required>
+
+    <label for="body">גוף ההודעה:</label>
+    <textarea id="body" name="body" rows="5" required></textarea>
+
+    <label for="attachment">קובץ מצורף (קורות חיים):</label>
+    <input type="file" id="attachment" name="attachment" accept=".pdf,.doc,.docx" required>
+
+    <button type="submit">פתח טיוטת מייל</button>
+</form>
+
+<script>
+const form = document.getElementById('emailForm');
+form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const subject = document.getElementById('subject').value;
+    const body = document.getElementById('body').value;
+    const recipients = document.getElementById('recipients').value.split(',');
+    const attachmentFile = document.getElementById('attachment').files[0];
+
+    const formData = new FormData();
+    formData.append('subject', subject);
+    formData.append('body', body);
+    formData.append('recipients', JSON.stringify(recipients));
+    formData.append('attachment', attachmentFile);
+
+    try {
+        const response = await fetch('http://127.0.0.1:5000/send_email', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (response.ok) {
+            alert("הטיוטות נוצרו בהצלחה ב-Outlook!");
+        } else {
+            alert("אירעה שגיאה בשרת");
+        }
+    } catch (err) {
+        alert("שגיאת תקשורת עם השרת: " + err);
+    }
+});
+</script>
+
+</body>
+</html>
